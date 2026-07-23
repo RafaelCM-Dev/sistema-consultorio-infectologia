@@ -46,3 +46,21 @@ Os requisitos deste documento têm origem no arquivo:
 
 `docs/descoberta-dominio/001_registro_descoberta_dominio.md`
 
+## 7. Status da Implementação do Banco de Dados
+
+### Entidades implementadas
+
+- `paciente`
+- `perfil_usuario`
+
+### Dados estruturais
+
+A entidade `perfil_usuario` possui carga inicial (seed data) executada automaticamente pelo script de criação da tabela.
+
+Os seguintes perfis são inseridos durante a instalação do banco:
+
+- MEDICO
+- ADMINISTRATIVO
+- TECNICO
+
+Esses registros são considerados dados estruturais do sistema e são necessários para o funcionamento do controle de acesso e das permissões dos usuários.

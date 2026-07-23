@@ -89,7 +89,7 @@ Regra:
 
 Relacionamento:
 
-Consulta 1 ---- N Documento
+Consulta 1 ---- N Anexo
 
 
 Regra:
