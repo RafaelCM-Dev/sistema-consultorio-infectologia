@@ -64,3 +64,16 @@ Os seguintes perfis são inseridos durante a instalação do banco:
 - TECNICO
 
 Esses registros são considerados dados estruturais do sistema e são necessários para o funcionamento do controle de acesso e das permissões dos usuários.
+
+## Status da Implementação do Banco de Dados
+
+Entidades implementadas:
+- paciente
+- perfil_usuario
+- usuario
+
+Relacionamentos implementados:
+- usuario pertence a um perfil_usuario.
+
+Dados estruturais:
+- Seed data do perfil_usuario documentada.
