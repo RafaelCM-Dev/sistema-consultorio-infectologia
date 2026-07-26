@@ -6,6 +6,13 @@ Definir a estrutura de relacionamento entre as principais entidades do Sistema d
 
 Esta etapa transforma o modelo de domínio em uma visão preparada para implementação do banco de dados.
 
+O modelo considera:
+
+- preservação histórica dos dados clínicos;
+- rastreabilidade das alterações;
+- separação entre dados cadastrais e dados de atendimento;
+- controle de acesso por perfil.
+
 ---
 
 # Entidades principais
@@ -29,8 +36,6 @@ O MVP possui as seguintes entidades:
 
 ## Paciente e Consulta
 
-Um paciente pode possuir várias consultas.
-
 Relacionamento:
 
 Paciente 1 ---- N Consulta
@@ -38,14 +43,13 @@ Paciente 1 ---- N Consulta
 Regra:
 
 - Uma consulta pertence obrigatoriamente a um paciente.
-- Um paciente pode ter várias consultas ao longo do tempo.
+- Um paciente pode possuir várias consultas ao longo do tempo.
+- O histórico das consultas deve ser preservado.
 
 ---
 
 ## Agenda e Consulta
 
-Um horário da agenda pode ou não gerar uma consulta.
-
 Relacionamento:
 
 Agenda 1 ---- 0..1 Consulta
@@ -53,21 +57,29 @@ Agenda 1 ---- 0..1 Consulta
 Regra:
 
 - O agendamento existe antes da consulta.
+- Uma agenda pode existir sem gerar atendimento.
 - A consulta possui ciclo de vida próprio.
+
+Exemplos:
+
+- cancelamento;
+- falta do paciente;
+- encaixe não realizado.
 
 ---
 
-## Consulta e Evolução Médica
+## Usuário e Consulta
 
 Relacionamento:
 
-Agenda 1 ---- 0..1 Consulta
-
+Usuário 1 ---- N Consulta
 
 Regra:
 
-- O agendamento existe antes da consulta.
-- A consulta possui ciclo de vida próprio.
+- Um usuário com perfil médico pode realizar várias consultas.
+- A consulta registra o profissional responsável pelo atendimento.
+- Não será criada uma entidade Médico no MVP.
+- O médico será representado como um usuário com perfil MEDICO.
 
 ---
 
@@ -77,10 +89,10 @@ Relacionamento:
 
 Consulta 1 ---- 1 Evolução Médica
 
-
 Regra:
 
 - Cada consulta possui sua evolução médica.
+- A evolução registra as informações clínicas do atendimento.
 - Futuramente poderá receber controle de versões.
 
 ---
@@ -89,8 +101,7 @@ Regra:
 
 Relacionamento:
 
-Consulta 1 ---- N Anexo
-
+Consulta 1 ---- N Documento
 
 Regra:
 
@@ -99,7 +110,7 @@ Documentos são genéricos e podem representar:
 - exames;
 - imagens;
 - PDFs;
-- anexos.
+- laudos.
 
 ---
 
@@ -109,11 +120,11 @@ Relacionamento:
 
 Consulta 1 ---- N Receita
 
-
 Regra:
 
 - A receita será vinculada ao atendimento.
 - A emissão será realizada pelo sistema de Prescrição Digital do CFM.
+- O sistema manterá informações necessárias para rastreabilidade.
 
 ---
 
@@ -121,11 +132,18 @@ Regra:
 
 Relacionamento:
 
+Consulta 1 ---- 0..1 Pagamento
 
 Regra:
 
-- No MVP será mantido um pagamento por consulta.
-- Caso surja necessidade futura, poderá ser evoluído.
+- No MVP será permitido uma consulta sem pagamento ou com pagamento.
+- Futuramente poderá ser evoluído para cenários mais complexos.
+
+Exemplos:
+
+- retorno;
+- cortesia;
+- pagamento pendente.
 
 ---
 
@@ -135,14 +153,16 @@ Relacionamento:
 
 Perfil 1 ---- N Usuário
 
-
 Regra:
+
+Um perfil pode possuir vários usuários.
 
 Exemplos:
 
 - Médico;
 - Recepcionista;
-- Administrador.
+- Administrador;
+- Técnico.
 
 ---
 
@@ -151,7 +171,6 @@ Exemplos:
 Relacionamento:
 
 Usuário 1 ---- N Auditoria
-
 
 Regra:
 
@@ -162,6 +181,12 @@ A auditoria registra:
 - entidade afetada;
 - data e hora.
 
+Exemplos:
+
+- criação de paciente;
+- alteração de evolução médica;
+- acesso a informações clínicas.
+
 ---
 
 # DER (Diagrama Entidade Relacionamento)
@@ -171,7 +196,9 @@ erDiagram
 
     PERFIL ||--o{ USUARIO : possui
 
-    USUARIO ||--o{ AUDITORIA : realiza
+    USUARIO ||--o{ CONSULTA : realiza
+
+    USUARIO ||--o{ AUDITORIA : registra
 
     PACIENTE ||--o{ CONSULTA : possui
 
@@ -183,6 +210,6 @@ erDiagram
 
     CONSULTA ||--o{ RECEITA : possui
 
-    CONSULTA ||--|| PAGAMENTO : possui
+    CONSULTA ||--o| PAGAMENTO : possui
+```
 
-    
