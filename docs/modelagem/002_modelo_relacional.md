@@ -20,9 +20,10 @@ O modelo considera:
 O MVP possui as seguintes entidades:
 
 - Paciente
+- Resumo Clínico
 - Agenda
 - Consulta
-- Evolução Médica
+- Evolução Clínica
 - Documento
 - Receita
 - Pagamento
@@ -33,6 +34,21 @@ O MVP possui as seguintes entidades:
 ---
 
 # Relacionamentos
+
+## Paciente e Resumo Clínico
+
+Relacionamento:
+
+Paciente 1 ---- 1 Resumo Clínico
+
+Regra:
+
+- Cada paciente possui um único Resumo Clínico.
+- O Resumo Clínico representa o estado clínico atual conhecido do paciente.
+- Seu conteúdo poderá ser atualizado pelo médico sempre que necessário.
+- O Resumo Clínico permanece disponível como contexto para todas as consultas do paciente.
+
+---
 
 ## Paciente e Consulta
 
@@ -83,17 +99,18 @@ Regra:
 
 ---
 
-## Consulta e Evolução Médica
+## Consulta e Evolução Clínica
 
 Relacionamento:
 
-Consulta 1 ---- 1 Evolução Médica
+Consulta 1 ---- 1 Evolução Clínica
 
 Regra:
 
-- Cada consulta possui sua evolução médica.
-- A evolução registra as informações clínicas do atendimento.
-- Futuramente poderá receber controle de versões.
+- Cada consulta possui uma única Evolução Clínica.
+- A Evolução Clínica registra exclusivamente as informações produzidas durante aquele atendimento.
+- Cada consulta gera uma nova evolução, preservando o histórico clínico do paciente.
+- Futuramente poderá receber controle de versões e auditoria por campo.
 
 ---
 
@@ -184,7 +201,7 @@ A auditoria registra:
 Exemplos:
 
 - criação de paciente;
-- alteração de evolução médica;
+- alteração de evolução clínica;
 - acesso a informações clínicas.
 
 ---
@@ -200,11 +217,13 @@ erDiagram
 
     USUARIO ||--o{ AUDITORIA : registra
 
+    PACIENTE ||--|| RESUMO_CLINICO : possui
+
     PACIENTE ||--o{ CONSULTA : possui
 
     AGENDA ||--o| CONSULTA : gera
 
-    CONSULTA ||--|| EVOLUCAO_MEDICA : possui
+    CONSULTA ||--|| EVOLUCAO_CLINICA : possui
 
     CONSULTA ||--o{ DOCUMENTO : possui
 
@@ -212,4 +231,3 @@ erDiagram
 
     CONSULTA ||--o| PAGAMENTO : possui
 ```
-
